@@ -79,9 +79,9 @@ export const agoStamp = ts => !ts ? '' : (Date.now() - Date.parse(ts)) < 864e5 ?
 
 /* ---------------- domain ---------------- */
 export const PEOPLE = {
-  hassan: {name: 'حسن', av: 'assets/trio/hassan-1.webp', c: 'var(--gold)'},
-  yaqeen: {name: 'يقين', av: 'assets/trio/yaqeen-1.webp', c: 'var(--learn)'},
-  sanad: {name: 'سند', av: 'assets/trio/robot-1.webp', c: 'var(--plan)'},
+  hassan: {name: 'حسن', av: 'assets/avatars/hassan.webp', c: 'var(--gold)'},
+  yaqeen: {name: 'يقين', av: 'assets/avatars/yaqeen.webp', c: 'var(--learn)'},
+  sanad: {name: 'سند', av: 'assets/avatars/sanad.webp', c: 'var(--plan)'},
 };
 export const COLS = [
   {id: 'today', t: 'اليوم / غداً', c: 'var(--task)', st: 'now'},
@@ -405,7 +405,7 @@ export function toast(text, pose = 'robot-1', action) {
   const box = $('#toasts'); if (!box) return;
   const el = document.createElement('div');
   el.className = 'toast'; el.setAttribute('role', 'status');
-  el.innerHTML = `<img src="assets/trio/${pose}.webp" alt=""><span>${esc(text)}</span>`;
+  el.innerHTML = `<img src="assets/avatars/${/^robot/.test(pose) ? 'sanad' : String(pose).split('-')[0]}.webp" alt=""><span>${esc(text)}</span>`;
   if (action) {
     const b = document.createElement('button'); b.className = 'btn btn--sm'; b.textContent = action.label;
     b.onclick = () => {action.fn(); el.remove();}; el.append(b);

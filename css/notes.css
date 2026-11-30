@@ -41,10 +41,10 @@
 /* ---------- faces (author magnets): circular crops of the trio sprites ---------- */
 .nb-face{position:relative;display:inline-block;flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#FFF8E8;
   --ring:#F5B841;box-shadow:0 0 0 2.5px var(--ring)}
-.nb-face img{position:absolute;max-width:none;height:auto;display:block}
-.nb-face--hassan{--ring:#F5B841}.nb-face--hassan img{width:230%;left:-97%;top:-22%}
-.nb-face--yaqeen{--ring:#A77BFF}.nb-face--yaqeen img{width:230%;left:-47%;top:-22%}
-.nb-face--sanad{--ring:#22D3C5;background:#2A3346}.nb-face--sanad img{width:205%;left:-74%;top:-10%}
+.nb-face img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}
+.nb-face--hassan{--ring:#F5B841}
+.nb-face--yaqeen{--ring:#A77BFF}
+.nb-face--sanad{--ring:#22D3C5;background:#2A3346}
 .nb-face.is-noimg img{display:none}
 .nb-face.is-noimg::after{content:"؟";position:absolute;inset:0;display:grid;place-items:center;font:900 15px var(--f-nb-disp);color:var(--paper-ink)}
 .nb-face--sm{width:24px;height:24px;box-shadow:0 0 0 2px var(--ring)}

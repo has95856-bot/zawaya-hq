@@ -60,7 +60,7 @@
 [data-theme=light] .card:hover{box-shadow:0 10px 24px rgba(22,32,58,.13),0 0 16px color-mix(in srgb,var(--c) 26%,transparent)}
 [data-theme=light] .card.is-ghost{box-shadow:0 24px 48px rgba(22,32,58,.22),0 0 24px color-mix(in srgb,var(--c) 40%,transparent)}
 [data-theme=light] .owner{background:rgba(22,32,58,.04);border-color:rgba(22,32,58,.12)}
-[data-theme=light] :is(.owner img,.owner .av,.lane__who img,.feed img,.feed .av){background:#E9E2D2}
+[data-theme=light] :is(.owner img,.owner .av,.lane__who img,.feed img,.feed .av,.toast img){background:#E9E2D2}
 [data-theme=light] .feed :is(img,.av){border-color:rgba(22,32,58,.14)}
 [data-theme=light] :is(.load__bar,.bar,.score i){background:rgba(22,32,58,.1)}
 [data-theme=light] .node{background:rgba(255,255,255,.97)}

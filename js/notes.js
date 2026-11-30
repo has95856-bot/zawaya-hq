@@ -50,7 +50,7 @@ const hash = s => {let h = 2166136261; for (const c of String(s)) {h ^= c.charCo
 const tilt = id => TILTS[hash(id) % TILTS.length];
 const whoOf = n => (WHO.includes(n?.by) ? n.by : 'sanad');
 const colorOf = n => (CNAME[n?.color] ? n.color : DEF_COLOR[whoOf(n)]);
-const avOf = w => {const a = core.PEOPLE?.[w]?.av; return typeof a === 'string' && a ? a : `assets/trio/${w === 'sanad' ? 'robot' : w}-1.webp`;};
+const avOf = w => {const a = core.PEOPLE?.[w]?.av; return typeof a === 'string' && a ? a : `assets/avatars/${w}.webp`;};
 const nameOf = w => core.PEOPLE?.[w]?.name || WHO_NAME[w] || '';
 const visible = el => !!el && el.isConnected && el.getClientRects().length > 0 && !el.closest('[hidden]');
 const finePointer = () => matchMedia('(pointer: fine)').matches;
@@ -190,7 +190,7 @@ function render() {
       <div class="nb-field" data-zone="field">
         <button type="button" class="nb-add" data-act="new" aria-label="ورقة جديدة (اختصار N)">${I.plus}<span>ورقة جديدة</span></button>
         ${field.map((x, i) => noteHTML(x, 'field', i)).join('')}
-        ${empty ? `<div class="nb-empty"><img class="nb-empty__bot" src="${esc(avOf('sanad'))}" alt="سند" decoding="async"><p class="nb-bubble">علّقوا أول ورقة! فكرة، رقم، تذكير…</p></div>` : ''}
+        ${empty ? `<div class="nb-empty"><img class="nb-empty__bot" src="assets/trio/robot-1.webp" alt="سند" decoding="async"><p class="nb-bubble">علّقوا أول ورقة! فكرة، رقم، تذكير…</p></div>` : ''}
         ${fieldEmpty ? `<p class="nb-none">${U.f === 'all' ? 'كل الأوراق على الحبل الآن.' : `لا أوراق من ${nameOf(U.f)} بعد.`}</p>` : ''}
       </div>
       <div class="nb-tray" data-zone="tray">${I.tray}<span><b>صينية المهام</b> <span class="nb-tray__fine">${finePointer() ? 'اسحب ورقة هنا لتصير مهمة' : 'اسحب ورقة هنا (ضغطة مطوّلة) أو اختر «حوّلها مهمة» من قائمتها'}</span></span></div>

@@ -217,7 +217,7 @@ a{color:var(--gold-hi)}
 .card.is-hit{animation:flash .9s var(--ease)}
 @keyframes flash{0%{box-shadow:0 0 0 2px var(--gold-hi),0 0 40px var(--gold)}100%{box-shadow:0 6px 18px rgba(0,0,0,.3)}}
 .owner{display:inline-flex;align-items:center;gap:5px;padding:1px 9px 1px 3px;border-radius:999px;font-size:11.5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);min-height:24px}
-.owner img,.owner .av{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#1d2766}
+.owner img,.owner .av{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 50%;background:#1d2766}
 .owner .av{display:grid;place-items:center;font-size:11px;color:var(--text-2)}
 .owner[data-o=hassan]{border-color:rgba(245,184,65,.45)}
 .owner[data-o=yaqeen]{border-color:rgba(167,123,255,.5)}
@@ -234,7 +234,7 @@ a{color:var(--gold-hi)}
 .path{position:relative;display:grid;gap:10px}
 .lane{--c:var(--gold);position:relative;display:grid;grid-template-columns:120px repeat(5,minmax(0,1fr));align-items:center;gap:8px;min-height:92px;padding:8px;border-radius:16px;background:rgba(6,10,34,.4);border:1px solid rgba(140,160,255,.1)}
 .lane__who{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f-display);font-weight:800;font-size:13px;z-index:2}
-.lane__who img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 50%,transparent);background:#18205a}
+.lane__who img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 50%;border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 50%,transparent);background:#18205a}
 .lane__who .av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--deferred);color:var(--text-2);font-size:20px}
 .lane__cell{display:flex;flex-direction:column;gap:6px;align-items:stretch;z-index:2}
 .lane svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
@@ -383,7 +383,7 @@ a{color:var(--gold-hi)}
 /* ============ LOG ============ */
 .feed{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:430px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(140,160,255,.25) transparent}
 .feed li{display:grid;grid-template-columns:34px 1fr;gap:9px;align-items:start;padding:7px 8px;border-radius:12px;background:rgba(255,255,255,.03)}
-.feed img,.feed .av{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#1b2462;border:1.5px solid rgba(255,255,255,.15)}
+.feed img,.feed .av{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 50%;background:#1b2462;border:1.5px solid rgba(255,255,255,.15)}
 .feed .av{display:grid;place-items:center;font-size:14px}
 .feed p{margin:0;font-size:13px;line-height:1.55}
 .feed time{font-family:var(--f-num);font-size:10.5px;color:var(--text-3)}
@@ -457,7 +457,7 @@ dialog::backdrop{background:rgba(3,5,18,.7);backdrop-filter:blur(4px)}
 .lb__cap{position:absolute;bottom:18px;left:50%;translate:-50% 0;max-width:min(760px,92vw);padding:10px 16px;border-radius:14px;background:rgba(7,11,30,.85);border:1px solid var(--glass-border);font-size:14px;text-align:center;z-index:2}
 .toasts{position:fixed;z-index:150;bottom:20px;left:50%;translate:-50% 0;display:grid;gap:8px;justify-items:center;pointer-events:none}
 .toast{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(13,19,58,.96);border:1px solid rgba(245,184,65,.4);box-shadow:var(--shadow);font-size:13.5px}
-.toast img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 8%}
+.toast img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 50%;background:#1d2766}
 .gate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px;background:radial-gradient(70% 60% at 50% 30%,#1a2468,var(--bg-0))}
 .gate[hidden]{display:none}
 .gate__card{max-width:520px;text-align:center}
