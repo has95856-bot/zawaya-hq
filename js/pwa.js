@@ -5,7 +5,7 @@
 import {S, write, toast, on, pending, flush, nowISO, todayISO} from './core.js';
 import {FIRE} from './config.js';
 
-export const APP_V = '2.0.0';
+export const APP_V = '2.1.0';
 export const VAPID_PUBLIC = 'BPCvMFwLMz9vtpVNlmiNFy73kbLd3SVtV_SdhwEulo7T8USw-0zFPjrFbPJv-AJHo4J_N479lxpfO90Nvaq_c_w';
 
 const BASE = `https://firestore.googleapis.com/v1/projects/${FIRE.projectId}/databases/(default)/documents`;

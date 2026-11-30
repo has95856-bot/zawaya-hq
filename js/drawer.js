@@ -20,27 +20,14 @@ export function openDrawer({title, sub = '', body, foot = '', c = 'var(--gold)',
   lastFocus = document.activeElement;
   current = {kind, id};
   d.style.setProperty('--c', c);
-  d.innerHTML = `<div class="drawer__grab" aria-hidden="true"><i></i></div><div class="drawer__h"><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2><button class="drawer__x" data-act="close" aria-label="إغلاق">✕</button></div>
+  d.innerHTML = `<div class="drawer__h"><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2><button class="drawer__x" data-act="close" aria-label="إغلاق">✕</button></div>
     <div class="drawer__b">${body}</div>${foot ? `<div class="drawer__f">${foot}</div>` : ''}`;
   d.classList.add('on'); d.setAttribute('aria-hidden', 'false');
   $('#scrim').classList.add('on');
   document.body.style.overflow = 'hidden';
   hydrateBlobs(d);
-  if (window.gsap && !calm()) gsap.from($$('.drawer__b > *', d), {y: 10, opacity: 0, stagger: .03, duration: .28, ease: 'power2.out', clearProps: 'all'});
-  sheetSwipe(d);
+  if (window.gsap && !calm()) gsap.from($$('.drawer__b > *', d), {x: -16, opacity: 0, stagger: .03, duration: .3, ease: 'power2.out', clearProps: 'all'});
   setTimeout(() => d.querySelector('.drawer__x')?.focus(), 60);
-}
-// bottom-sheet: drag the handle/header down to dismiss (phones)
-function sheetSwipe(d) {
-  if (d._sw) return; d._sw = true;
-  let y0 = null, dy = 0;
-  d.addEventListener('pointerdown', e => {
-    if (innerWidth >= 768 || !e.target.closest('.drawer__grab,.drawer__h') || e.target.closest('button')) return;
-    y0 = e.clientY; dy = 0; d.setPointerCapture?.(e.pointerId); d.style.transition = 'none';
-  });
-  d.addEventListener('pointermove', e => {if (y0 == null) return; dy = Math.max(0, e.clientY - y0); d.style.transform = `translateY(${dy}px)`;});
-  const end = () => {if (y0 == null) return; y0 = null; d.style.transition = ''; d.style.transform = ''; if (dy > 90) closeDrawer();};
-  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
 }
 export function closeDrawer() {
   const d = $('#drawer'); if (!d.classList.contains('on')) return false;
@@ -329,14 +316,7 @@ export function palette() {
   const cmds = [
     {t: '＋ مهمة جديدة', s: 'أمر', fn: () => newTask('today')}, {t: '＋ موعد جديد', s: 'أمر', fn: () => openEvent(null, {})},
     {t: '＋ خطة جديدة', s: 'أمر', fn: () => newPlan()}, {t: '⤓ تصدير كل المواعيد (.ics)', s: 'أمر', fn: () => exportICS()},
-    {t: '🤖 اطلب من سند مراجعة لوحة الأفكار', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:cmd', {detail: 'req:board_review'}))},
-    {t: '📝 ورقة جديدة', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:go', {detail: 'note-new'}))},
-    {t: '🙋 بدّل: أنا حسن / أنا يقين', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:cmd', {detail: 'me-toggle'}))},
-    {t: '🎬 الحركة: تشغيل / إيقاف', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:cmd', {detail: 'calm-toggle'}))},
-    {t: '🎨 بدّل المظهر: ليلي / نهاري', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:cmd', {detail: 'theme-toggle'}))},
-    ...[['today', 'اليوم'], ['today/log', 'سجل سند والوارد'], ['work/tasks', 'المهام'], ['work/path', 'المسار'], ['work/calendar', 'الكلندر'], ['work/plans', 'الخطط'],
-      ['board/notes', 'أوراقنا'], ['board/ideas', 'لوحة الأفكار'], ['clients/list', 'الجهات'], ['clients/map', 'الخريطة'], ['clients/gallery', 'أمثلة مرئية'],
-      ['clients/portfolio', 'العملاء والمشاريع'], ['settings', 'الإعدادات']].map(([h, t]) => ({t: `↗ ${t}`, s: 'انتقال', fn: () => {location.hash = '#/' + h;}})),
+    {t: '🤖 اطلب من سند مراجعة لوحة الأفكار', s: 'أمر', fn: () => document.querySelector('[data-req="board_review"]')?.click()},
   ];
   let sel = 0, items = [];
   const draw = () => {
@@ -348,7 +328,6 @@ export function palette() {
       ...entities().filter(e => m(e.name) || m(e.name_en) || m(e.sector)).map(e => ({t: e.name, s: `جهة · ${stageOf(e.stage).t}`, fn: () => openEnt(e.id)})),
       ...plans().filter(p => m(p.title)).map(p => ({t: p.title, s: 'خطة', fn: () => openPlan(p.id)})),
       ...events().filter(e => m(e.title)).map(e => ({t: e.title, s: `موعد · ${relDay(e.date)}`, fn: () => openEvent(e.id)})),
-      ...Object.entries(S.state?.notes || {}).filter(([, n]) => !n.archived && m(n.text || n.title || '')).map(([id, n]) => ({t: String(n.title || n.text || '').slice(0, 60), s: 'ورقة', fn: () => dispatchEvent(new CustomEvent('zhq:go', {detail: 'note:' + id}))})),
     ].slice(0, 14);
     sel = Math.min(sel, Math.max(0, items.length - 1));
     ul.innerHTML = items.map((it, i) => `<li><button role="option" aria-selected="${i === sel}" data-i="${i}">${esc(it.t)}<small>${esc(it.s)}</small></button></li>`).join('') || '<li class="empty" style="padding:14px">لا نتائج</li>';

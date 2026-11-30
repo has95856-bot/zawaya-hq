@@ -515,63 +515,12 @@ export function renderLog() {
   <form class="capture" data-form="capture"><input id="cap" placeholder="＋ التقاط سريع: فكرة، رقم، جهة…  (N)" aria-label="التقاط سريع" maxlength="300"><button class="btn btn--gold" type="submit">${I.plus}</button></form>
   ${ib.length ? `<div class="sub-h" style="margin-top:4px">📥 الوارد <span class="tag" style="--c:var(--gold)">${ib.length}</span></div>
   <ul class="inbox">${ib.map(i => `<li>${i.kind === 'request' ? '🤖' : '💡'}<span>${esc(i.text)} <small style="color:var(--text-3)">· ${esc(PEOPLE[i.by]?.name || '')} ${esc(agoStamp(i.at))}</small></span>
-    ${i.kind === 'request' ? '<span class="tag tsv">بانتظار سند</span>' : `<button class="btn btn--sm" data-act="inbox-task" data-id="${esc(i.id)}">→ مهمة</button><button class="btn btn--sm" data-act="inbox-note" data-id="${esc(i.id)}">→ ورقة</button>`}
+    ${i.kind === 'request' ? '<span class="tag tsv">بانتظار سند</span>' : `<button class="btn btn--sm" data-act="inbox-task" data-id="${esc(i.id)}">→ مهمة</button>`}
     <button class="qbtn" data-act="inbox-done" data-id="${esc(i.id)}" aria-label="إغلاق">✕</button></li>`).join('')}</ul>` : ''}
   <div class="sub-h" style="margin-top:4px">سجل النشاط</div>
   <ul class="feed">${L.map(l => `<li>${av(l.by)}<div><p>${esc(l.text)}</p><time datetime="${esc(l.at)}">${esc(PEOPLE[l.by]?.name || l.by || '')} · ${esc(agoStamp(l.at))}</time></div></li>`).join('')}</ul>`;
 }
 
-/* =============== TODAY composites (v2) =============== */
-const SEEN0 = (() => {const v = localStorage.getItem('zhq.seen'); if (!v) localStorage.setItem('zhq.seen', new Date().toISOString()); return v || new Date().toISOString();})();
-let seenT = null, newDismissed = false;
-const isoMs = s => Date.parse(s) || 0;
-export function renderToday() {
-  if (!S.state) return;
-  const mine = $('#today-mine'), nxt = $('#today-next'), nw = $('#today-new');
-  if (mine) {
-    const L = tasks().filter(t => t.column === 'today' && t.status !== 'done' && (t.owner === S.me || !t.owner))
-      .sort((a, b) => (a.owner === S.me ? 0 : 1) - (b.owner === S.me ? 0 : 1) || (a.rank ?? 0) - (b.rank ?? 0)).slice(0, 6);
-    mine.innerHTML = L.length ? `<ul class="mylist">${L.map(t => `<li class="myrow">${chk(false, 'done', t.id)}
-      <button class="myrow__t" data-act="task" data-id="${esc(t.id)}"><span>${esc(t.title)}</span><small>${t.owner ? '' : 'غير مسند · '}${t.entity ? esc(ent(t.entity)?.name || '') : esc(colOf(t.column).t)}</small></button>${dueTag(t)}</li>`).join('')}</ul>`
-      : `<div class="empty">ما عندك مهام لليوم ✔ <button class="btn btn--sm" data-act="task-new" data-col="today">＋ مهمة</button></div>`;
-  }
-  if (nxt) {
-    const today = todayISO(), nowT = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Muscat', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date());
-    const L = calItems().filter(it => it.date > today || (it.date === today && (!it.time || it.time >= nowT))).slice(0, 3);
-    nxt.innerHTML = L.length ? `<ul class="agenda agenda--mini">${L.map(it => `<li class="ag" style="--c:${it.c}" data-act="${it.act}" data-id="${esc(it.id)}" role="button" tabindex="0">
-      <div class="ag__d"><b>${+it.date.slice(8)}</b><span>${shortDay(it.date)}</span></div>
-      <div class="ag__t">${esc(it.title)}<small>${esc(relDay(it.date))}${it.time ? ` · <span class="num">${esc(fmtTime(it.time))}</span>` : ''}${it.sub ? ' · ' + esc(it.sub) : ''}</small></div><span></span></li>`).join('')}</ul>`
-      : '<div class="empty">لا شيء قادم — <button class="btn btn--sm" data-act="event-new">＋ موعد</button></div>';
-  }
-  if (nw) {
-    const L = newDismissed ? [] : logs().filter(l => l.by && l.by !== S.me && isoMs(l.at) > isoMs(SEEN0)).slice(0, 5);
-    nw.hidden = !L.length; nw.dataset.empty = L.length ? '' : '1'; // shell re-unhides tab sections; CSS keeps empty one hidden
-    if (L.length) {
-      nw.innerHTML = `<div class="newc__h"><h2>✨ الجديد منذ آخر زيارة <span class="badge num">${L.length}</span></h2><button class="btn btn--sm" data-act="seen">تمام، شفتها</button></div>
-      <ul class="feed feed--mini">${L.map(l => `<li>${PEOPLE[l.by] ? `<img src="${PEOPLE[l.by].av}" alt="">` : '<span class="av">•</span>'}<div><p>${esc(l.text)}</p><time datetime="${esc(l.at)}">${esc(PEOPLE[l.by]?.name || l.by || '')} · ${esc(agoStamp(l.at))}</time></div></li>`).join('')}</ul>`;
-      // viewed for a few seconds on Today → next visit starts from now
-      if (!seenT && !nw.closest('[hidden]')) seenT = setTimeout(() => localStorage.setItem('zhq.seen', new Date().toISOString()), 4000);
-    }
-  }
-}
-export function dismissNew() {newDismissed = true; localStorage.setItem('zhq.seen', new Date().toISOString()); renderToday();}
-
-/* =============== visible-only rendering =============== */
-const R = {now: renderNow, tasks: renderTasks, calendar: renderCalendar, crm: renderCRM, plans: renderPlans, map: renderMap,
-  gallery: renderGallery, portfolio: renderPortfolio, board: renderBoard, log: renderLog, today: renderToday};
-const dirty = new Set(Object.keys(R));
-const shown = id => {const el = document.getElementById(id === 'today' ? 'today-extra' : id); return !!el && !el.closest('[hidden]');};
-export function renderVisible() {
-  for (const id of Object.keys(R)) {
-    if (shown(id)) {dirty.delete(id); try {R[id]();} catch (e) {console.warn('render', id, e);}}
-    else dirty.add(id);
-  }
-}
-// called by the shell when a tab/segment becomes visible
-export function renderDirty() {
-  for (const id of [...dirty]) if (shown(id)) {dirty.delete(id); try {R[id]();} catch (e) {console.warn('render', id, e);}}
-}
 export function renderAll() {
-  renderNow(); renderTasks(); renderCalendar(); renderCRM(); renderPlans(); renderMap(); renderGallery(); renderPortfolio(); renderBoard(); renderLog(); renderToday();
-  dirty.clear();
+  renderNow(); renderTasks(); renderCalendar(); renderCRM(); renderPlans(); renderMap(); renderGallery(); renderPortfolio(); renderBoard(); renderLog();
 }

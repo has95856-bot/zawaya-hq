@@ -752,7 +752,8 @@ function bindGlobal() {
   on(onChange);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && pop) {closePop(); return;}
-    if (e.code !== 'KeyN' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || pop || editable(document.activeElement)) return;
+    // Shift+N = ورقة جديدة (plain N is the HQ «capture idea» shortcut)
+    if (e.code !== 'KeyN' || !e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || pop || editable(document.activeElement)) return;
     if (!U.root || !visible(U.root) || U.edit) return;
     e.preventDefault(); newNote();
   });

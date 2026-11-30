@@ -1,5 +1,5 @@
 // Stage: Hassan · Yaqeen · Sanad with pose swaps, idle bob, comic bubbles and gag scenes; hub clock; KPIs.
-import {S, $, $$, calm, quiet, noGags, hijri, todayISO, tasks, events, entities, plans, planProgress, esc, dayName, TZ, t12, clockHTML} from './core.js';
+import {S, $, $$, calm, hijri, todayISO, tasks, events, entities, plans, planProgress, esc, dayName, TZ, clockHTML} from './core.js';
 import {measureBeams} from './fx.js';
 
 const POSES = {hassan: 4, yaqeen: 4, robot: 4};
@@ -36,10 +36,8 @@ export function pose(who, p, hold = 0) {
   if (hold) {clearTimeout(a.holdT); a.holdT = setTimeout(() => pose(who, 1), hold);}
 }
 
-// the hero window is only on Today; elsewhere the cast stays quiet
-export const heroOn = () => {const w = $('.win'); return !!w && !w.closest('[hidden]') && w.getBoundingClientRect().bottom > 0;};
 export function say(who, text, ms = 3200) {
-  const a = actors[who]; if (!a || !heroOn()) return;
+  const a = actors[who]; if (!a) return;
   const b = a.el.querySelector('.bubble');
   b.textContent = text;
   clearTimeout(a.bubbleT);
@@ -81,7 +79,7 @@ const GAGS = [
   {img: 'gagB-2', hide: ['hassan', 'yaqeen', 'robot'], line: null},
 ];
 export function gag(name) {
-  if (gagBusy || noGags() || !window.gsap || !heroOn()) return;
+  if (gagBusy || calm() || !window.gsap) return;
   const g = name ? GAGS.find(x => x.img === name) : GAGS[Math.floor(Math.random() * 3)];
   if (!g) return;
   gagBusy = true;
@@ -99,7 +97,7 @@ export function gag(name) {
   if (g.line) tl.call(() => say(g.line[0], g.line[1], 2600));
 }
 export function celebrate() {
-  if (noGags()) {pose('yaqeen', 4, 2000); return;}
+  if (calm()) {pose('yaqeen', 4, 2000); return;}
   if (!gagBusy && Math.random() < .55) gag('gagB-2');
   else {pose('yaqeen', 4, 2400); pose('robot', 4, 2400); pose('hassan', 1, 2400); say('yaqeen', 'تك ✔ أحسنتوا!', 2200);}
 }
@@ -107,15 +105,15 @@ export function shock() {pose('hassan', 4, 2000); say('hassan', 'رجّعناه�
 export function busy(on) {pose('robot', on ? 3 : 1);}
 
 function idleLoop() {
-  if (!window.gsap || quiet()) return;
+  if (!window.gsap || calm()) return;
   for (const [who, a] of Object.entries(actors)) {
     gsap.to(a.body, {y: -3, duration: 1.4 + Math.random() * .6, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: Math.random()});
   }
   const tick = () => {
     idleT = setTimeout(() => {
-      if (!document.hidden && !gagBusy && heroOn()) {
+      if (!document.hidden && !gagBusy && scrollY < 600) {
         const r = Math.random();
-        if (r < .22 && !noGags()) gag();
+        if (r < .22) gag();
         else {
           const who = ['hassan', 'yaqeen', 'robot'][Math.floor(Math.random() * 3)];
           const p = 1 + Math.floor(Math.random() * 4);
@@ -129,33 +127,12 @@ function idleLoop() {
   tick();
 }
 
-/* ---- clocks (12-hour, Muscat) ---- */
-const fD = new Intl.DateTimeFormat('ar-OM-u-nu-latn', {timeZone: TZ, day: 'numeric', month: 'long'});
-let lastMin = '';
+/* ---- hub clock ---- */
 function clock() {
-  const now = new Date(), t = t12(now), key = t.h + t.m + t.ap;
-  if (key === lastMin) return; lastMin = key;
-  const day = `${dayName(todayISO())} · ${fD.format(now)}`;
-  const hc = $('#clock'); if (hc) {hc.innerHTML = clockHTML(now); hc.setAttribute('datetime', now.toISOString());}
-  const hd = $('#clock-date'); if (hd) hd.textContent = day;
-  const hh = $('#clock-hij'); if (hh) hh.textContent = hijri(now);
-  const ht = $('#hub-time'); if (ht) ht.innerHTML = clockHTML(now);
-  const hdy = $('#hub-day'); if (hdy) hdy.textContent = day;
-  const hj = $('#hub-hij'); if (hj) hj.textContent = hijri(now);
-  // window mood follows Muscat time (CSS classes only)
-  const H24 = (t.h % 12) + (t.ap === 'م' ? 12 : 0) + (+t.m) / 60;
-  const mood = H24 >= 16.5 && H24 < 18.5 ? 'golden' : (H24 >= 18.5 || H24 < 5.5) ? 'dusk' : 'day';
-  const w = $('.win'); if (w && w.dataset.mood !== mood) w.dataset.mood = mood;
-}
-/* ---- scene layer: loads after first data render, fades in; gradient stays if missing ---- */
-let sceneDone = false;
-export function loadScene() {
-  if (sceneDone) return; sceneDone = true;
-  const sc = $('.win__scene'); if (!sc) return;
-  const src = innerWidth < 768 ? 'assets/img/scene-s.webp' : 'assets/img/scene.webp';
-  const im = new Image(); im.decoding = 'async';
-  im.onload = () => {sc.style.backgroundImage = `url(${src})`; requestAnimationFrame(() => sc.classList.add('on'));};
-  im.src = src;
+  const now = new Date();
+  $('#hub-time').innerHTML = clockHTML(now);
+  $('#hub-day').textContent = `${dayName(todayISO())} · ${new Intl.DateTimeFormat('ar-OM-u-nu-latn', {timeZone: TZ, day: 'numeric', month: 'long'}).format(now)}`;
+  $('#hub-hij').textContent = hijri(now);
 }
 
 /* ---- KPIs ---- */
@@ -174,7 +151,7 @@ export function renderKpis() {
     if (window.gsap && !calm() && from !== v) {const o = {v: from}; gsap.to(o, {v, duration: .9, ease: 'power2.out', onUpdate: () => b.textContent = Math.round(o.v)});}
     else b.textContent = v;
   });
-  if ($('#hub-sum')) $('#hub-sum').textContent = `${now} الآن · ${t.filter(x => x.column === 'today' && x.status !== 'done').length} اليوم`;
+  $('#hub-sum').textContent = `${now} الآن · ${t.filter(x => x.column === 'today' && x.status !== 'done').length} اليوم`;
 }
 
 export function initStage() {
@@ -185,6 +162,15 @@ export function initStage() {
   }
   clock(); setInterval(clock, 5000);
   document.addEventListener('visibilitychange', () => {if (!document.hidden) clock();});
+  // parallax on sky
+  const sky = $('.stage__sky');
+  if (window.gsap) {
+    addEventListener('pointermove', e => {
+      if (calm() || scrollY > 500) return;
+      gsap.to(sky, {x: (e.clientX / innerWidth - .5) * -18, y: (e.clientY / innerHeight - .5) * -10, duration: 1.2, ease: 'power2.out', overwrite: 'auto'});
+    }, {passive: true});
+    addEventListener('scroll', () => {if (!calm() && scrollY < 700) gsap.set(sky, {scale: 1 + scrollY / 4000, transformOrigin: '50% 70%'});}, {passive: true});
+  }
 }
 
 export function intro() {
@@ -192,14 +178,14 @@ export function intro() {
   const done = () => {measureBeams(); idleLoop();};
   if (!window.gsap || calm()) {done(); return;}
   const tl = gsap.timeline({onComplete: done});
-  tl.from('.win__sky', {opacity: 0, duration: .6, ease: 'power2.out'})
-    .from('.actor--yaqeen', {x: -80, opacity: 0, duration: .7, ease: 'back.out(1.4)'}, .15)
-    .from('.actor--hassan', {x: 80, opacity: 0, duration: .7, ease: 'back.out(1.4)'}, .2)
-    .from('.actor--robot', {y: -120, opacity: 0, duration: .8, ease: 'bounce.out'}, .32);
-  if ($('.hub') && getComputedStyle($('.hub')).display !== 'none') tl.from('.hub', {scale: .5, opacity: 0, duration: .6, ease: 'back.out(1.6)'}, .3);
-  tl.from('.kpi', {y: 14, opacity: 0, stagger: .05, duration: .35, ease: 'power2.out'}, .4)
-    .call(() => {say('robot', `أهلاً ${S.me === 'yaqeen' ? 'يقين' : 'حسن'}! المقر محدّث من لوحة ${S.state?.meta?.board?.version || ''} ✔`, 3400); pose('hassan', 1, 2200);}, null, 1.1);
-  // safety: if rAF is throttled (background tab / low-power), never leave the cast or chips invisible
-  setTimeout(() => {if (tl.progress() < 1) tl.progress(1);}, 2600);
-  document.addEventListener('visibilitychange', () => {if (!document.hidden && tl.progress() < 1) tl.progress(1);}, {once: true});
+  tl.from('.stage__sky', {scale: 1.12, opacity: 0, duration: 1.3, ease: 'power3.out'})
+    .from('.stage__top > *', {y: -24, opacity: 0, stagger: .08, duration: .5, ease: 'power3.out'}, .15)
+    .from('.hub', {scale: .3, opacity: 0, rotation: -120, duration: .9, ease: 'back.out(1.6)'}, .35)
+    .from('.hub__ring', {strokeDashoffset: 760, duration: 1.2, ease: 'power3.inOut'}, .45)
+    .from('.actor--yaqeen', {x: -160, opacity: 0, duration: .8, ease: 'back.out(1.4)'}, .6)
+    .from('.actor--hassan', {x: 160, opacity: 0, duration: .8, ease: 'back.out(1.4)'}, .66)
+    .from('.actor--robot', {y: -260, opacity: 0, duration: .9, ease: 'bounce.out'}, .82)
+    .from('.kpi', {y: 30, opacity: 0, stagger: .07, duration: .5, ease: 'back.out(1.8)'}, 1.1)
+    .from('.dock a', {y: 10, opacity: 0, stagger: .03, duration: .3}, 1.3)
+    .call(() => {say('robot', `أهلاً ${S.me === 'yaqeen' ? 'يقين' : 'حسن'}! المقر محدّث من لوحة ${S.state?.meta?.board?.version || ''} ✔`, 3400); pose('hassan', 1, 2200);}, null, 1.7);
 }
