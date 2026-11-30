@@ -9,7 +9,14 @@ import {openTask, openEnt, openPlan, openEvent, openDay, closeDrawer, refreshDra
 const LS = (k, v) => v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v);
 
 /* ---------------- boot ---------------- */
+// Motion libraries load in the background: data never waits for them on a slow network.
+const vendor = (() => {
+  const load = n => new Promise((ok, no) => {const s = document.createElement('script'); s.src = 'js/vendor/' + n + '.min.js'; s.onload = ok; s.onerror = no; document.head.append(s);});
+  return load('gsap').then(() => Promise.all(['ScrollTrigger', 'Draggable', 'Flip'].map(load))).catch(() => {});
+})();
+
 async function boot() {
+  await Promise.race([vendor, new Promise(r => setTimeout(r, 1500))]);
   if (LS('zhq.calm') === '1') document.documentElement.classList.add('calm');
   initFx(); initStage(); initDrag(); wire(); syncMeUI();
   S.key = readKey();

@@ -13,7 +13,7 @@
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/img/hero.webp" as="image">
 <link rel="stylesheet" href="css/hq.css">
-<link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/fx.js"><link rel="modulepreload" href="js/stage.js">
+<link rel="preload" href="js/vendor/gsap.min.js" as="script"><link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/fx.js"><link rel="modulepreload" href="js/stage.js">
 <link rel="modulepreload" href="js/views.js"><link rel="modulepreload" href="js/drawer.js"><link rel="modulepreload" href="js/geo.js">
 </head>
 <body>
@@ -176,10 +176,6 @@
 </div>
 <div class="loading" id="loading" aria-hidden="true"><div class="loading__ring"></div></div>
 
-<script src="js/vendor/gsap.min.js" defer></script>
-<script src="js/vendor/ScrollTrigger.min.js" defer></script>
-<script src="js/vendor/Draggable.min.js" defer></script>
-<script src="js/vendor/Flip.min.js" defer></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
