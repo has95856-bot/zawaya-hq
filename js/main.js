@@ -1,9 +1,10 @@
 // Boot + event wiring for Zawaya HQ.
 import {S, $, $$, esc, on, emit, setStatus, readKey, keyFromText, loadAll, loadCache, poll, flush, pending, write, toast, hydrateBlobs,
-  tasks, entities, ent, uid, nowISO, todayISO, addDays, PEOPLE, COLS, colOf, stageOf, calm} from './core.js';
+  tasks, entities, ent, uid, nowISO, todayISO, addDays, PEOPLE, COLS, colOf, stageOf, calm, fmtTime} from './core.js';
+import {initShell, shellReady, go, R, renderSettings, syncPinned, notes as notesMod} from './shell.js';
 import {initFx, measureBeams, burst, setLinks} from './fx.js';
-import {initStage, intro, renderKpis, pose, say, poke, gag, busy} from './stage.js';
-import {UI, renderAll, renderTasks, renderCalendar, renderCRM, renderMap, renderNow, renderLog, drawPins, drawPaths, mapGo, setDone, initDrag, autoAssign} from './views.js';
+import {initStage, intro, renderKpis, pose, say, poke, gag, busy, heroOn, loadScene} from './stage.js';
+import {UI, renderAll, renderVisible, renderDirty, dismissNew, renderTasks, renderCalendar, renderCRM, renderMap, renderNow, renderLog, drawPins, drawPaths, mapGo, setDone, initDrag, autoAssign} from './views.js';
 import {openTask, openEnt, openPlan, openEvent, openDay, closeDrawer, refreshDrawer, drawerOpen, newTask, newPlan, delTask, stepToTask, exportICS, uploadImage, lightbox, palette} from './drawer.js';
 
 const LS = (k, v) => v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v);
@@ -18,17 +19,20 @@ const vendor = (() => {
 async function boot() {
   await Promise.race([vendor, new Promise(r => setTimeout(r, 1500))]);
   if (LS('zhq.calm') === '1') document.documentElement.classList.add('calm');
-  initFx(); initStage(); initDrag(); wire(); syncMeUI();
   S.key = readKey();
-  if (S.key && location.hash) history.replaceState(null, '', location.pathname + location.search); // keep the key out of the address bar & history
+  // keep the key out of the address bar & history (#k= only — #/tab and #go= links are the router's)
+  if (S.key && /(^#|&)(k|key)=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  initFx(); initStage(); initDrag(); wire();
+  initShell({onShow, cmd, open: {task: openTask, ent: openEnt, plan: openPlan, event: id => openEvent(id),
+    taskNew: () => newTask('today'), eventNew: () => openEvent(null, {})}});
   if (!S.key) return showGate();
   const cached = loadCache();
-  if (cached) {renderEverything(); hideLoading(); intro();}
-  setStatus('saving');
+  if (cached) {renderEverything(); hideLoading(); intro(); firstPaint();}
+  setStatus('syncing');
   try {
     await loadAll();
     setStatus('live');
-    renderEverything(); hideLoading(); intro();
+    renderEverything(); hideLoading(); intro(); firstPaint();
     if (pending()) flush();
   } catch (e) {
     if (e.status === 403 || e.status === 404) {LS('zhq.k', ''); localStorage.removeItem('zhq.cache'); S.key = null; return showGate('الرابط غير صالح أو انتهت صلاحيته — اطلب الرابط الجديد من سند');}
@@ -39,6 +43,26 @@ async function boot() {
   setInterval(poll, 15000);
   document.addEventListener('visibilitychange', () => {if (!document.hidden) poll();});
   addEventListener('online', () => {flush(); poll();});
+}
+let painted = false;
+function firstPaint() {if (painted) return; painted = true; shellReady(); requestAnimationFrame(() => setTimeout(loadScene, 60));}
+// a tab/segment became visible
+function onShow(tab, seg) {
+  if (tab === 'work' && (seg === 'tasks' || seg === 'path')) {
+    const v = seg === 'path' ? 'path' : 'board';
+    if (UI.view !== v) {UI.view = v; LS('zhq.view', v); renderTasks();}
+  }
+  if (!S.state) return;
+  renderDirty();
+  if (tab === 'board' && seg === 'notes') notesMod(m => m.renderNotes?.());
+  if (tab === 'settings') renderSettings();
+  requestAnimationFrame(() => {if (tab === 'clients') drawPins(); if (UI.view === 'path' && tab === 'work') drawPaths();});
+}
+// commands from the palette / settings (window 'zhq:cmd')
+function cmd(c, arg) {
+  if (c.startsWith('req:')) request(c.slice(4));
+  else if (c === 'mapedit') {go('clients', 'map'); UI.mapEdit = true; renderMap(); toast('اضغط على دولة: لاحقاً ← طموح ← تركيز', 'robot-2');}
+  else if (c === 'me-changed') {renderVisible(); const w = arg === 'yaqeen' ? 'yaqeen' : 'hassan'; pose(w, w === 'yaqeen' ? 2 : 1, 2000); say(w, w === 'yaqeen' ? 'أنا هنا 😄' : 'حاضر! 👋', 1800);}
 }
 function hideLoading() {$('#loading')?.classList.add('off');}
 function showGate(msg = '') {
@@ -57,8 +81,8 @@ function showGate(msg = '') {
 let rT;
 function renderEverything() {
   document.title = `${S.state.meta?.name || 'Zawaya HQ'} · مقر الزوايا`;
-  renderAll(); renderKpis(); syncPill();
-  requestAnimationFrame(() => {measureBeams(); if (UI.view === 'path') drawPaths();});
+  renderVisible(); renderKpis(); syncPill(); syncPinned();
+  requestAnimationFrame(() => {if (UI.view === 'path' && R.tab === 'work') drawPaths();});
   hydrateBlobs();
 }
 on(w => {
@@ -68,20 +92,24 @@ on(w => {
     if (S.dragging) return;
     renderEverything();
     refreshDrawer();
-    if (w.remote) {pose('robot', 2, 2200); say('robot', 'وصل تحديث جديد ✨', 2200);}
+    if (w.remote) {if (heroOn()) {pose('robot', 2, 2200); say('robot', 'وصل تحديث جديد ✨', 2200);} else toast('وصل تحديث جديد ✨', 'robot-2');}
   }, w.local ? 0 : 60);
 });
 
 /* ---------------- header pills ---------------- */
 function syncPill() {
   const p = $('#sync'); if (!p) return;
-  const st = S.readonly ? 'offline' : S.status;
+  let st = S.readonly ? 'offline' : S.status;
+  // «تم الحفظ ✔» for 2.5 s after a save lands
+  if (prevSt === 'saving' && st === 'live') {savedUntil = Date.now() + 2500; clearTimeout(savedT); savedT = setTimeout(syncPill, 2600);}
+  prevSt = st;
+  if (st === 'live' && Date.now() < savedUntil) st = 'saved';
   p.dataset.s = st;
-  const txt = {live: 'متزامن', saving: 'يحفظ…', offline: 'بدون اتصال', denied: 'الرابط غير صالح', idle: '…'}[st] || st;
-  p.querySelector('.lbl').textContent = txt + (pending() ? ` · ${pending()}` : '');
-  p.title = S.lastSync ? `آخر مزامنة ${new Date(S.lastSync).toLocaleTimeString('ar-OM', {hour: '2-digit', minute: '2-digit'})}` : '';
+  const txt = {live: 'متزامن', saved: 'تم الحفظ ✔', saving: 'يحفظ…', syncing: 'يزامن…', offline: 'بدون اتصال', denied: 'الرابط غير صالح', idle: '…'}[st] || st;
+  p.querySelector('.lbl').textContent = txt + (pending() && st !== 'saved' ? ` · ${pending()}` : '');
+  p.title = S.lastSync ? `آخر مزامنة ${fmtTime(new Date(S.lastSync))}` : '';
 }
-function syncMeUI() {$$('.me button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.me === S.me)));}
+let prevSt = '', savedUntil = 0, savedT = 0;
 
 /* ---------------- writes from fields ---------------- */
 function fieldWrite(el) {
@@ -199,23 +227,23 @@ function wire() {
       case 'req': request(a.dataset.req, id); break;
       case 'inbox-done': write([[['inbox', id, 'status'], 'done']]); break;
       case 'inbox-task': {const it = S.state.inbox[id]; newTask('backlog', {title: it.text}); write([[['inbox', id, 'status'], 'done']]); break;}
+      case 'inbox-note': {const it = S.state.inbox[id]; go('board', 'notes'); notesMod(m => {m.newNote({text: it.text}); write([[['inbox', id, 'status'], 'done']]);}); break;}
+      case 'seen': dismissNew(); break;
       case 'lb-blob': {const im = S.state.images[id]; lightbox(im.blob, im.caption); break;}
       case 'lb-blob-raw': lightbox(a.dataset.blob, a.dataset.cap); break;
       case 'lb-src': lightbox(a.dataset.src, a.dataset.cap); break;
       case 'map-edit': UI.mapEdit = !UI.mapEdit; renderMap(); if (UI.mapEdit) toast('اضغط على دولة: لاحقاً ← طموح ← تركيز', 'robot-2'); break;
       case 'auto': autoAssign(); break;
-      case 'calm': toggleCalm(); break;
       case 'pal': palette(); break;
       case 'gag': gag(); break;
     }
   });
   // segmented controls
   document.addEventListener('click', e => {
-    const v = e.target.closest('[data-view]'); if (v) {UI.view = v.dataset.view; LS('zhq.view', UI.view); renderTasks(); if (UI.view === 'path') requestAnimationFrame(drawPaths);}
+    const v = e.target.closest('[data-view]'); if (v) {go('work', v.dataset.view === 'path' ? 'path' : 'tasks'); return;}
     const o = e.target.closest('[data-owner]'); if (o) {UI.owner = o.dataset.owner; renderTasks();}
     const s = e.target.closest('[data-stage]'); if (s) {UI.stage = s.dataset.stage; renderCRM();}
     const mv = e.target.closest('[data-mapview]'); if (mv) mapGo(mv.dataset.mapview);
-    const me = e.target.closest('.me button'); if (me) {S.me = me.dataset.me; LS('zhq.me', S.me); syncMeUI(); const w = S.me === 'yaqeen' ? 'yaqeen' : 'hassan'; pose(w, w === 'yaqeen' ? 2 : 1, 2000); say(w, w === 'yaqeen' ? 'أنا هنا 😄' : 'حاضر! 👋', 1800);}
   });
   document.addEventListener('change', e => {
     const el = e.target;
@@ -253,7 +281,7 @@ function wire() {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {e.preventDefault(); palette(); return;}
     if (e.key === 'Escape') {if (closeDrawer()) e.preventDefault(); return;}
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'n' || e.key === 'ى' || e.key === 'N') {e.preventDefault(); $('#cap')?.focus(); $('#log')?.scrollIntoView({behavior: calm() ? 'auto' : 'smooth', block: 'center'});}
+    if (e.key === 'n' || e.key === 'ى' || e.key === 'N') {if (R.tab === 'board') return; e.preventDefault(); go('today', 'log'); requestAnimationFrame(() => $('#cap')?.focus());}
     if (e.key === '/') {e.preventDefault(); palette();}
     if (e.key === 'Enter' && document.activeElement?.matches('.kb .card')) openTask(document.activeElement.dataset.id);
     if (e.key === 'Enter' && document.activeElement?.matches('.pin')) document.activeElement.dispatchEvent(new MouseEvent('click', {bubbles: true}));
@@ -277,27 +305,11 @@ function wire() {
     }
   });
   document.addEventListener('pointerout', e => {if (e.target.closest?.('.kb .card') && !drawerOpen()) setLinks(null, []);});
-  // dock highlight
-  const io = new IntersectionObserver(es => {for (const en of es) if (en.isIntersecting) $$('.dock a, .tabbar a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id));}, {rootMargin: '-45% 0px -50% 0px'});
-  $$('.deck > section').forEach(s => io.observe(s));
-  let rz; addEventListener('resize', () => {clearTimeout(rz); rz = setTimeout(() => {drawPins(); if (UI.view === 'path') drawPaths(); measureBeams();}, 150);});
-  // section reveal
-  if (window.gsap && window.ScrollTrigger && !calm()) {
-    gsap.registerPlugin(ScrollTrigger);
-    $$('.deck > section').forEach(s => gsap.from(s, {y: 36, opacity: 0, duration: .7, ease: 'power3.out', scrollTrigger: {trigger: s, start: 'top 92%', once: true}}));
-  }
+  let rz; addEventListener('resize', () => {clearTimeout(rz); rz = setTimeout(() => {if (R.tab === 'clients') drawPins(); if (UI.view === 'path' && R.tab === 'work') drawPaths();}, 150);});
 }
 function clusterTip(pin, ids) {
   const tip = $('#maptip'), r = pin.getBoundingClientRect(), w = $('.mapwrap').getBoundingClientRect();
   tip.innerHTML = ids.map(i => `<button class="mini" style="--c:var(--gold);width:100%;margin:2px 0" data-act="ent" data-id="${esc(i)}"><span class="dot"></span><span>${esc(ent(i)?.name)}</span></button>`).join('');
   tip.style.left = (r.left - w.left + r.width / 2) + 'px'; tip.style.top = (r.top - w.top) + 'px'; tip.classList.add('on', 'is-list');
 }
-function toggleCalm() {
-  const on = !document.documentElement.classList.contains('calm');
-  document.documentElement.classList.toggle('calm', on); LS('zhq.calm', on ? '1' : '0');
-  $('[data-act="calm"]')?.setAttribute('aria-pressed', String(on));
-  toast(on ? 'أوقفت الحركة 😴' : 'رجعت الحركة 🎬', on ? 'robot-2' : 'robot-1');
-  if (!on) location.reload();
-}
-
 boot();

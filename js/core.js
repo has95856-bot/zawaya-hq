@@ -12,6 +12,9 @@ export const uid = (p = 'x') => `${p}-${Date.now().toString(36)}${Math.random().
 export const clone = o => JSON.parse(JSON.stringify(o ?? null));
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const calm = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+// motion level: '0' كاملة · '2' هادئة (no gags / idle sway) · '1' بدون (html.calm). OS reduced-motion forces at least هادئة.
+export const quiet = () => calm() || localStorage.getItem('zhq.calm') === '2';
+export const noGags = () => quiet() || localStorage.getItem('zhq.gags') === '0';
 
 export const TZ = 'Asia/Muscat';
 const fmtISO = new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'});
@@ -44,6 +47,24 @@ export function relDay(iso) {
   if (n < 0) return `متأخر ${-n} يوم`;
   return dayMonth(iso);
 }
+/* 12-hour time (Latin digits, hand-mapped ص/م). Storage stays "HH:MM" 24h. */
+const f12 = new Intl.DateTimeFormat('en-US', {timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true});
+export function t12(x) { // x: Date | ISO string | "HH:MM"
+  let h, m;
+  if (typeof x === 'string' && /^\d{1,2}:\d{2}$/.test(x)) [h, m] = x.split(':').map(Number);
+  else {
+    const d = x instanceof Date ? x : new Date(x);
+    if (isNaN(d)) return {h: '', m: '', ap: ''};
+    const p = f12.formatToParts(d);
+    m = +p.find(q => q.type === 'minute').value;
+    h = +p.find(q => q.type === 'hour').value % 12 + (/p/i.test(p.find(q => q.type === 'dayPeriod')?.value || '') ? 12 : 0);
+  }
+  return {h: (h % 12) || 12, m: String(m).padStart(2, '0'), ap: h < 12 ? 'ص' : 'م'};
+}
+export const fmtTime = x => {if (x == null || x === '') return ''; const t = t12(x); return t.ap ? `${t.h}:${t.m} ${t.ap}` : '';};
+export const fmtRange = (a, b) => `${fmtTime(a)} — ${fmtTime(b)}`;
+export const fmtStamp = iso => iso ? `${relDay(isoOf(new Date(iso)))} ${fmtTime(iso)}` : '';
+export const clockHTML = x => {const t = t12(x); return `<bdi class="clk"><span class="clk__t num">${t.h}:${t.m}</span><span class="clk__ap">${t.ap}</span></bdi>`;};
 export function ago(ts) {
   if (!ts) return '';
   const s = (Date.now() - Date.parse(ts)) / 1000;
@@ -53,6 +74,8 @@ export function ago(ts) {
   const d = Math.round(s / 86400);
   return d === 1 ? 'أمس' : `قبل ${d} يوم`;
 }
+
+export const agoStamp = ts => !ts ? '' : (Date.now() - Date.parse(ts)) < 864e5 ? ago(ts) : fmtStamp(ts);
 
 /* ---------------- domain ---------------- */
 export const PEOPLE = {
@@ -161,14 +184,14 @@ export async function loadAll() {
   if (!doc) throw Object.assign(new Error('missing'), {status: 404});
   const st = {};
   for (const [k, v] of Object.entries(doc.fields || {})) st[k] = fromV(v);
-  for (const k of ['tasks', 'plans', 'entities', 'events', 'images', 'clients', 'projects', 'inbox', 'log']) st[k] = st[k] || {};
+  for (const k of ['tasks', 'plans', 'entities', 'events', 'images', 'clients', 'projects', 'inbox', 'log', 'notes']) st[k] = st[k] || {};
   st.meta = st.meta || {};
   S.state = st; S.rev = st.meta.rev || 0; S.lastSync = Date.now();
   try {localStorage.setItem('zhq.cache', JSON.stringify(st));} catch {}
   return st;
 }
 export function loadCache() {
-  try {const c = JSON.parse(localStorage.getItem('zhq.cache') || 'null'); if (c && c.meta) {S.state = c; S.rev = c.meta.rev || 0; return c;}} catch {}
+  try {const c = JSON.parse(localStorage.getItem('zhq.cache') || 'null'); if (c && c.meta) {c.notes = c.notes || {}; S.state = c; S.rev = c.meta.rev || 0; return c;}} catch {}
   return null;
 }
 export async function peekRev() {
@@ -399,6 +422,7 @@ export const plans = () => Object.entries(S.state?.plans || {}).map(([id, p]) =>
 export const events = () => Object.entries(S.state?.events || {}).map(([id, e]) => ({id, ...e}));
 export const inbox = () => Object.entries(S.state?.inbox || {}).map(([id, e]) => ({id, ...e}));
 export const logs = () => Object.entries(S.state?.log || {}).map(([id, e]) => ({id, ...e})).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+export const notes = () => Object.entries(S.state?.notes || {}).map(([id, n]) => ({id, ...n}));
 export const ent = id => S.state?.entities?.[id];
 export const scoreSum = sc => sc ? (sc.fit || 0) + (sc.access || 0) + (sc.value || 0) + (sc.timing || 0) : 0;
 export function planProgress(p) {

@@ -1,0 +1,54 @@
+name: notify
+# Free on a public repo. Runs a tiny Python script (no AI) that sends Web Push to the
+# phones that enabled notifications in Settings. Logs print counts only.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+    - cron: '17 3 * * 1'   # weekly keepalive (public repos pause schedules after 60 idle days)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test push to every subscribed device'
+        type: boolean
+        default: false
+
+concurrency:
+  group: notify
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive:
+    if: github.event.schedule == '17 3 * * 1'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      # no user input involved: repo name comes from the GitHub context
+      - run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/notify.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  push:
+    if: github.event.schedule != '17 3 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/notify
+            js/config.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet --disable-pip-version-check cryptography==44.0.2
+      - name: send
+        env:
+          HQ_KEY: ${{ secrets.HQ_KEY }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+          HQ_TEST: ${{ github.event.inputs.test == 'true' && '1' || '0' }}
+        run: python .github/notify/notify.py

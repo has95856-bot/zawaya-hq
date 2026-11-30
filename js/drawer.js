@@ -1,7 +1,7 @@
 // Drawers (task · entity · plan · event · day), lightbox with pan/zoom, command palette.
 // Safety: every dynamic string is passed through esc() before it is placed in markup; URLs are restricted to http(s).
 import {S, $, $$, esc, write, tasks, entities, plans, events, ent, PEOPLE, COLS, STAGES, stageOf, PLAN_ST, COUNTRY,
-  todayISO, dayMonth, dayName, relDay, ago, uid, nowISO, toast, hydrateBlobs, putBlob, imageToWebp, blobURL, colOf, personChip, planProgress, scoreSum, calm} from './core.js';
+  todayISO, dayMonth, dayName, relDay, ago, fmtTime, agoStamp, uid, nowISO, toast, hydrateBlobs, putBlob, imageToWebp, blobURL, colOf, personChip, planProgress, scoreSum, calm} from './core.js';
 import {I, setDone, icsFor, download} from './views.js';
 import {setLinks} from './fx.js';
 import {pose, say} from './stage.js';
@@ -20,14 +20,27 @@ export function openDrawer({title, sub = '', body, foot = '', c = 'var(--gold)',
   lastFocus = document.activeElement;
   current = {kind, id};
   d.style.setProperty('--c', c);
-  d.innerHTML = `<div class="drawer__h"><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2><button class="drawer__x" data-act="close" aria-label="إغلاق">✕</button></div>
+  d.innerHTML = `<div class="drawer__grab" aria-hidden="true"><i></i></div><div class="drawer__h"><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2><button class="drawer__x" data-act="close" aria-label="إغلاق">✕</button></div>
     <div class="drawer__b">${body}</div>${foot ? `<div class="drawer__f">${foot}</div>` : ''}`;
   d.classList.add('on'); d.setAttribute('aria-hidden', 'false');
   $('#scrim').classList.add('on');
   document.body.style.overflow = 'hidden';
   hydrateBlobs(d);
-  if (window.gsap && !calm()) gsap.from($$('.drawer__b > *', d), {x: -16, opacity: 0, stagger: .03, duration: .3, ease: 'power2.out', clearProps: 'all'});
+  if (window.gsap && !calm()) gsap.from($$('.drawer__b > *', d), {y: 10, opacity: 0, stagger: .03, duration: .28, ease: 'power2.out', clearProps: 'all'});
+  sheetSwipe(d);
   setTimeout(() => d.querySelector('.drawer__x')?.focus(), 60);
+}
+// bottom-sheet: drag the handle/header down to dismiss (phones)
+function sheetSwipe(d) {
+  if (d._sw) return; d._sw = true;
+  let y0 = null, dy = 0;
+  d.addEventListener('pointerdown', e => {
+    if (innerWidth >= 768 || !e.target.closest('.drawer__grab,.drawer__h') || e.target.closest('button')) return;
+    y0 = e.clientY; dy = 0; d.setPointerCapture?.(e.pointerId); d.style.transition = 'none';
+  });
+  d.addEventListener('pointermove', e => {if (y0 == null) return; dy = Math.max(0, e.clientY - y0); d.style.transform = `translateY(${dy}px)`;});
+  const end = () => {if (y0 == null) return; y0 = null; d.style.transition = ''; d.style.transform = ''; if (dy > 90) closeDrawer();};
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
 }
 export function closeDrawer() {
   const d = $('#drawer'); if (!d.classList.contains('on')) return false;
@@ -78,7 +91,7 @@ export function openTask(id) {
   ${e ? `<div class="sec"><h4>🏛 الجهة</h4><button class="mini" style="--c:${stageOf(e.stage).c};width:100%" data-act="ent" data-id="${esc(t.entity)}"><span class="dot"></span><span>${esc(e.name)}</span><span class="tag" style="--c:${stageOf(e.stage).c}">${stageOf(e.stage).t}</span></button>
      ${e.first_step ? `<p style="margin-top:8px;font-size:13.5px;color:var(--text-2)"><b style="color:var(--gold-hi)">الخطوة الأولى:</b> ${esc(e.first_step)}</p>` : ''}</div>` : ''}
   ${p ? `<div class="sec"><h4>🧭 ضمن خطة</h4><button class="mini" style="--c:var(--plan);width:100%" data-act="plan" data-id="${esc(t.plan)}"><span class="dot"></span><span>${esc(p.title)}</span><span class="tag" style="--c:var(--plan)">${planProgress(p).pct}%</span></button></div>` : ''}
-  <p style="font-size:11.5px;color:var(--text-3);margin-top:16px">المصدر: ${t.off_board ? 'أضيفت من المقر' : esc(t.source || '')} · آخر تعديل ${esc(PEOPLE[t.updated_by]?.name || t.updated_by || '')} ${esc(ago(t.updated_at))}</p>`;
+  <p style="font-size:11.5px;color:var(--text-3);margin-top:16px">المصدر: ${t.off_board ? 'أضيفت من المقر' : esc(t.source || '')} · آخر تعديل ${esc(PEOPLE[t.updated_by]?.name || t.updated_by || '')} ${esc(agoStamp(t.updated_at))}</p>`;
   const foot = `<button class="btn ${t.status === 'done' ? '' : 'btn--gold'}" data-act="done-d" data-id="${esc(id)}" ${ro()}>${t.status === 'done' ? '↺ إعادة فتح' : '✔ تم'}</button>
     ${t.due ? `<button class="btn" data-act="ics-task" data-id="${esc(id)}">${I.cal} للتقويم</button>` : ''}
     <button class="btn btn--ghost" data-act="task-del" data-id="${esc(id)}" style="margin-inline-start:auto;color:var(--task)" ${ro()}>حذف</button>`;
@@ -155,7 +168,7 @@ export function openEnt(id) {
     ${myP.map(p => `<button class="mini" style="--c:var(--plan)" data-act="plan" data-id="${esc(p.id)}"><span class="dot"></span><span>${esc(p.title)}</span><span class="tag" style="--c:var(--plan)">خطة</span></button>`).join('')}</div></div>` : ''}
   <div class="sec"><h4>🕓 السجل</h4>
     <form class="capture" data-form="ent-note" data-id="${esc(id)}"><input placeholder="＋ ملاحظة: اتصلنا، ردّوا، موعد…" aria-label="ملاحظة" ${ro()}><button class="btn btn--sm" type="submit">${I.plus}</button></form>
-    <ul class="tl" style="margin-top:8px">${tl.map(x => `<li>${esc(x.text)}<small>${esc(PEOPLE[x.by]?.name || x.by || '')} · ${esc(ago(x.at))}</small></li>`).join('')}</ul></div>
+    <ul class="tl" style="margin-top:8px">${tl.map(x => `<li>${esc(x.text)}<small>${esc(PEOPLE[x.by]?.name || x.by || '')} · ${esc(agoStamp(x.at))}</small></li>`).join('')}</ul></div>
   ${e.coord_note ? `<p style="font-size:11px;color:var(--text-3);margin-top:12px">📍 ${esc(e.coord_note)}</p>` : ''}`;
   const foot = `<button class="btn btn--gold" data-act="ent-task" data-id="${esc(id)}" ${ro()}>${I.plus} مهمة متابعة</button>
     <button class="btn" data-act="event-new" data-ent="${esc(id)}" ${ro()}>${I.cal} موعد</button>
@@ -222,7 +235,7 @@ export function openEvent(id, opts = {}) {
   <label class="field full">العنوان<input data-p="${P('events', id, 'title')}" value="${esc(e.title)}" ${ro()}></label>
   <div class="fields" style="margin-top:8px">
     <label class="field">التاريخ<input type="date" data-p="${P('events', id, 'date')}" value="${esc(e.date)}" ${ro()}></label>
-    <label class="field">الوقت<input type="time" data-p="${P('events', id, 'time')}" value="${esc(e.time || '')}" ${ro()}></label>
+    <label class="field">الوقت <small class="t12echo num">${esc(fmtTime(e.time || ''))}</small><input type="time" data-p="${P('events', id, 'time')}" value="${esc(e.time || '')}" ${ro()}></label>
     <label class="field">المدة (دقيقة)<input type="number" min="15" step="15" data-p="${P('events', id, 'dur')}" data-num="1" value="${esc(e.dur || 60)}" ${ro()}></label>
     <label class="field">النوع<select data-p="${P('events', id, 'kind')}" ${ro()}>${[['meeting', 'اجتماع'], ['call', 'اتصال'], ['visit', 'زيارة / تصوير'], ['deadline', 'موعد تسليم']].map(([k, t]) => `<option value="${k}" ${e.kind === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
     <label class="field">الجهة<select data-p="${P('events', id, 'entity')}" ${ro()}><option value="">—</option>${entities().map(x => `<option value="${esc(x.id)}" ${e.entity === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
@@ -230,11 +243,11 @@ export function openEvent(id, opts = {}) {
     <label class="field full">ملاحظات<textarea data-p="${P('events', id, 'note')}" ${ro()}>${esc(e.note || '')}</textarea></label></div>`;
   const foot = `<button class="btn btn--gold" data-act="ics-one" data-id="${esc(id)}">${I.dl} أضف لتقويم الهاتف</button>
     <button class="btn btn--ghost" data-act="event-del" data-id="${esc(id)}" style="margin-inline-start:auto;color:var(--task)" ${ro()}>حذف</button>`;
-  openDrawer({title: esc(e.title), sub: `${dayName(e.date)} · ${dayMonth(e.date)}${e.time ? ` · <span class="num">${esc(e.time)}</span>` : ''}`, body, foot, c: 'var(--plan)', kind: 'event', id});
+  openDrawer({title: esc(e.title), sub: `${dayName(e.date)} · ${dayMonth(e.date)}${e.time ? ` · <span class="num">${esc(fmtTime(e.time))}</span>` : ''}`, body, foot, c: 'var(--plan)', kind: 'event', id});
 }
 export function openDay(date) {
   const ev = events().filter(e => e.date === date), tk = tasks().filter(t => t.due === date);
-  const body = `${ev.map(e => `<button class="mini" style="--c:var(--plan);width:100%;margin-bottom:6px" data-act="event" data-id="${esc(e.id)}"><span class="dot"></span><span>${e.time ? `<span class="num">${esc(e.time)}</span> · ` : ''}${esc(e.title)}</span></button>`).join('')}
+  const body = `${ev.map(e => `<button class="mini" style="--c:var(--plan);width:100%;margin-bottom:6px" data-act="event" data-id="${esc(e.id)}"><span class="dot"></span><span>${e.time ? `<span class="num">${esc(fmtTime(e.time))}</span> · ` : ''}${esc(e.title)}</span></button>`).join('')}
   ${tk.map(t => `<button class="mini" style="--c:var(--task);width:100%;margin-bottom:6px" data-act="task" data-id="${esc(t.id)}"><span class="dot"></span><span>${esc(t.title)}</span><span class="tag" style="--c:var(--task)">مهمة</span></button>`).join('')}
   ${!ev.length && !tk.length ? '<p class="empty">لا شيء في هذا اليوم</p>' : ''}`;
   openDrawer({title: `${dayName(date)} ${dayMonth(date)}`, sub: relDay(date), body, foot: `<button class="btn btn--gold" data-act="event-new" data-date="${esc(date)}" ${ro()}>${I.plus} موعد في هذا اليوم</button><button class="btn" data-act="task-new" data-col="today" data-date="${esc(date)}" ${ro()}>${I.plus} مهمة</button>`, c: 'var(--plan)', kind: 'day', id: date});
@@ -316,7 +329,14 @@ export function palette() {
   const cmds = [
     {t: '＋ مهمة جديدة', s: 'أمر', fn: () => newTask('today')}, {t: '＋ موعد جديد', s: 'أمر', fn: () => openEvent(null, {})},
     {t: '＋ خطة جديدة', s: 'أمر', fn: () => newPlan()}, {t: '⤓ تصدير كل المواعيد (.ics)', s: 'أمر', fn: () => exportICS()},
-    {t: '🤖 اطلب من سند مراجعة لوحة الأفكار', s: 'أمر', fn: () => document.querySelector('[data-req="board_review"]')?.click()},
+    {t: '🤖 اطلب من سند مراجعة لوحة الأفكار', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:cmd', {detail: 'req:board_review'}))},
+    {t: '📝 ورقة جديدة', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:go', {detail: 'note-new'}))},
+    {t: '🙋 بدّل: أنا حسن / أنا يقين', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:cmd', {detail: 'me-toggle'}))},
+    {t: '🎬 الحركة: تشغيل / إيقاف', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:cmd', {detail: 'calm-toggle'}))},
+    {t: '🎨 بدّل المظهر: ليلي / نهاري', s: 'أمر', fn: () => dispatchEvent(new CustomEvent('zhq:cmd', {detail: 'theme-toggle'}))},
+    ...[['today', 'اليوم'], ['today/log', 'سجل سند والوارد'], ['work/tasks', 'المهام'], ['work/path', 'المسار'], ['work/calendar', 'الكلندر'], ['work/plans', 'الخطط'],
+      ['board/notes', 'أوراقنا'], ['board/ideas', 'لوحة الأفكار'], ['clients/list', 'الجهات'], ['clients/map', 'الخريطة'], ['clients/gallery', 'أمثلة مرئية'],
+      ['clients/portfolio', 'العملاء والمشاريع'], ['settings', 'الإعدادات']].map(([h, t]) => ({t: `↗ ${t}`, s: 'انتقال', fn: () => {location.hash = '#/' + h;}})),
   ];
   let sel = 0, items = [];
   const draw = () => {
@@ -328,6 +348,7 @@ export function palette() {
       ...entities().filter(e => m(e.name) || m(e.name_en) || m(e.sector)).map(e => ({t: e.name, s: `جهة · ${stageOf(e.stage).t}`, fn: () => openEnt(e.id)})),
       ...plans().filter(p => m(p.title)).map(p => ({t: p.title, s: 'خطة', fn: () => openPlan(p.id)})),
       ...events().filter(e => m(e.title)).map(e => ({t: e.title, s: `موعد · ${relDay(e.date)}`, fn: () => openEvent(e.id)})),
+      ...Object.entries(S.state?.notes || {}).filter(([, n]) => !n.archived && m(n.text || n.title || '')).map(([id, n]) => ({t: String(n.title || n.text || '').slice(0, 60), s: 'ورقة', fn: () => dispatchEvent(new CustomEvent('zhq:go', {detail: 'note:' + id}))})),
     ].slice(0, 14);
     sel = Math.min(sel, Math.max(0, items.length - 1));
     ul.innerHTML = items.map((it, i) => `<li><button role="option" aria-selected="${i === sel}" data-i="${i}">${esc(it.t)}<small>${esc(it.s)}</small></button></li>`).join('') || '<li class="empty" style="padding:14px">لا نتائج</li>';

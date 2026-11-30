@@ -5,97 +5,132 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
-<meta name="theme-color" content="#070B1E">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src https://firestore.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta name="theme-color" content="#0B1020">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مقر الزوايا">
 <title>Zawaya HQ · مقر الزوايا</title>
-<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 <link rel="preload" href="assets/fonts/Tajawal-Black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/hero.webp" as="image">
 <link rel="stylesheet" href="css/hq.css">
-<link rel="preload" href="js/vendor/gsap.min.js" as="script"><link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/fx.js"><link rel="modulepreload" href="js/stage.js">
-<link rel="modulepreload" href="js/views.js"><link rel="modulepreload" href="js/drawer.js"><link rel="modulepreload" href="js/geo.js">
+<link rel="stylesheet" href="css/notes.css">
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/core.js"><link rel="modulepreload" href="js/shell.js"><link rel="modulepreload" href="js/stage.js">
+<link rel="modulepreload" href="js/views.js"><link rel="modulepreload" href="js/drawer.js"><link rel="modulepreload" href="js/fx.js">
 </head>
 <body>
-<a class="skip" href="#tasks">تخطَّ إلى المهام</a>
-<canvas id="bg-fx" aria-hidden="true"></canvas>
+<a class="skip" href="#app">تخطَّ إلى المحتوى</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-work" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><path d="M5 3h14a1 1 0 0 1 1 1v11l-5 5H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M20 15h-4a1 1 0 0 0-1 1v4M8 8h8M8 12h5"/></symbol>
+  <symbol id="i-clients" viewBox="0 0 24 24"><path d="M4 21V8l6-4 6 4v13M16 11h4v10M2 21h20M8 11h4M8 15h4"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></symbol>
+</svg>
 <canvas id="links-fx" aria-hidden="true"></canvas>
 
-<!-- ================= STAGE (Z0) ================= -->
-<header class="stage" id="top">
-  <div class="stage__sky" aria-hidden="true"></div>
-  <div class="stage__top">
-    <div class="brand">
-      <img class="brand__mark" src="assets/img/mark.svg" alt="" width="46" height="46">
-      <div><div class="brand__t">مقر الزوايا<b>HQ</b></div><div class="brand__s">مختبر الزوايا · الزوايا الذهبية — العملاء، الخطط، التوسع</div></div>
-    </div>
-    <div class="ctrls">
+<!-- ================= APP HEADER ================= -->
+<header class="apphead" id="top">
+  <div class="apphead__in">
+    <a class="apphead__brand" href="#/today" aria-label="مقر الزوايا — اليوم"><img src="assets/icons/icon-64.png" alt="" width="40" height="40"><span class="apphead__name">مقر الزوايا</span></a>
+    <div class="hclock" aria-live="off"><time class="hclock__t" id="clock">--:--</time><div class="hclock__d"><span id="clock-date"></span><span class="hclock__h" id="clock-hij"></span></div></div>
+    <div class="apphead__end">
       <span id="sync" class="sync" data-s="idle" role="status" aria-live="polite"><i></i><span class="lbl">…</span></span>
-      <div class="me" role="group" aria-label="من يستخدم الصفحة؟"><button data-me="hassan" aria-pressed="true">حسن</button><button data-me="yaqeen" aria-pressed="false">يقين</button></div>
-      <button class="chipbtn" data-act="pal" aria-label="بحث وأوامر">🔎 بحث <kbd>⌘K</kbd></button>
-      <button class="chipbtn" data-act="calm" aria-pressed="false" aria-label="إيقاف الحركة">⏸ الحركة</button>
+      <button class="hchip hchip--gold" id="inst-chip" data-act="install" hidden><svg class="ico"><use href="#i-dl"/></svg>ثبّت</button>
+      <button class="iconbtn" data-act="pal" aria-label="بحث وأوامر" title="بحث (⌘K أو /)"><svg class="ico"><use href="#i-search"/></svg></button>
+      <a class="mechip" id="me-chip" href="#/settings/me" aria-label="أنا مين؟"><img src="assets/trio/hassan-1.webp" alt="" width="36" height="36"><span>حسن</span></a>
     </div>
   </div>
-
-  <div class="floor">
-    <div class="actor actor--yaqeen" data-who="yaqeen" data-name="يقين" tabindex="0" role="button" aria-label="يقين — اضغطي لتتكلم"></div>
-    <div class="actor actor--robot" data-who="robot" data-name="سند" tabindex="0" role="button" aria-label="سند — اضغط ليتكلم"></div>
-    <div class="hub" aria-label="الوقت الآن">
-      <svg viewBox="0 0 260 260" aria-hidden="true">
-        <defs><linearGradient id="gold-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".5" stop-color="#F5B841"/><stop offset="1" stop-color="#B9831F"/></linearGradient></defs>
-        <circle class="hub__tick" cx="130" cy="130" r="128"/>
-        <circle class="hub__ring" cx="130" cy="130" r="121" stroke-dasharray="760"/>
-      </svg>
-      <div class="hub__core"></div>
-      <div class="hub__in">
-        <div class="hub__time num" id="hub-time">--:--</div>
-        <div class="hub__day" id="hub-day"></div>
-        <div class="hub__hij" id="hub-hij"></div>
-        <div class="hub__sum" id="hub-sum">…</div>
-      </div>
-    </div>
-    <div class="actor actor--hassan" data-who="hassan" data-name="حسن" tabindex="0" role="button" aria-label="حسن — اضغط ليتكلم"></div>
-    <div class="gags" aria-hidden="true">
-      <img class="gag" data-g="gagA-1" src="assets/gags/gagA-1.webp" alt="" loading="lazy">
-      <img class="gag" data-g="gagA-2" src="assets/gags/gagA-2.webp" alt="" loading="lazy">
-      <img class="gag" data-g="gagB-1" src="assets/gags/gagB-1.webp" alt="" loading="lazy">
-      <img class="gag" data-g="gagB-2" src="assets/gags/gagB-2.webp" alt="" loading="lazy">
-    </div>
-  </div>
-
-  <nav class="kpis" aria-label="مؤشرات">
-    <a class="kpi" href="#tasks" style="--c:var(--task)"><b class="num">0</b><span>مهام الآن</span></a>
-    <a class="kpi" href="#calendar" style="--c:#4FC3FF"><b class="num">0</b><span>مواعيد هذا الأسبوع</span></a>
-    <a class="kpi" href="#crm" style="--c:var(--gold)"><b class="num">0</b><span>جهات في التواصل</span></a>
-    <a class="kpi" href="#plans" style="--c:var(--plan)"><b class="num">0</b><span>خطط جارية</span></a>
-    <a class="kpi" href="#log" style="--c:var(--done)"><b class="num">0</b><span>منجز ✔</span></a>
-  </nav>
+  <nav class="segs" id="segs" aria-label="أقسام فرعية"></nav>
 </header>
 
-<nav class="dock" aria-label="أقسام المقر">
-  <a href="#now"><img src="assets/img/mark.svg" alt="">الآن</a>
-  <a href="#tasks"><img src="assets/emblems/e1.webp" alt="">المهام</a>
-  <a href="#calendar"><img src="assets/emblems/e2.webp" alt="">الكلندر</a>
-  <a href="#crm"><img src="assets/emblems/e3.webp" alt="">الجهات</a>
-  <a href="#map"><img src="assets/emblems/e5.webp" alt="">الخريطة</a>
-  <a href="#plans"><img src="assets/emblems/e4.webp" alt="">الخطط</a>
-  <a href="#gallery"><img src="assets/emblems/e7.webp" alt="">أمثلة مرئية</a>
-  <a href="#portfolio"><img src="assets/emblems/e6.webp" alt="">العملاء والمشاريع</a>
-  <a href="#board"><img src="assets/emblems/e7.webp" alt="">لوحة الأفكار</a>
-  <a href="#log"><img src="assets/emblems/e8.webp" alt="">سجل سند</a>
+<nav class="nav" id="nav" aria-label="التبويبات">
+  <a class="nav__brand" href="#/today" aria-label="مقر الزوايا"><img src="assets/icons/icon-64.png" alt="" width="44" height="44"></a>
+  <a class="nav__i" href="#/today" data-nav="today"><span class="nav__ic"><svg class="ico"><use href="#i-today"/></svg><i class="nav__dot" hidden></i></span><span class="nav__l">اليوم</span></a>
+  <a class="nav__i" href="#/work" data-nav="work"><span class="nav__ic"><svg class="ico"><use href="#i-work"/></svg><i class="nav__dot" hidden></i></span><span class="nav__l">الشغل</span></a>
+  <a class="nav__i nav__i--gold" href="#/board" data-nav="board"><span class="nav__ic"><svg class="ico"><use href="#i-board"/></svg><i class="nav__dot" hidden></i></span><span class="nav__l">اللوحة</span></a>
+  <a class="nav__i" href="#/clients" data-nav="clients"><span class="nav__ic"><svg class="ico"><use href="#i-clients"/></svg><i class="nav__dot" hidden></i></span><span class="nav__l">الجهات</span></a>
+  <a class="nav__i" href="#/settings" data-nav="settings"><span class="nav__ic"><svg class="ico"><use href="#i-settings"/></svg><i class="nav__dot" hidden></i></span><span class="nav__l">الإعدادات</span></a>
+  <span class="nav__ver num">v2.0.0</span>
 </nav>
 
-<!-- ================= DECK ================= -->
-<main class="deck" id="deck">
-  <section id="now" class="console c-phase" aria-labelledby="h-now">
+<!-- ================= VIEWS ================= -->
+<main class="app" id="app" data-tab="today" data-seg="today" tabindex="-1">
+  <section id="hero" class="win" data-tab="today" data-seg="today" data-mood="day" aria-label="نافذة مطرح — حسن ويقين وسند">
+    <div class="win__sky" aria-hidden="true"></div>
+    <div class="win__scene" aria-hidden="true"></div>
+    <div class="win__ground" aria-hidden="true"></div>
+    <div class="floor">
+      <div class="actor actor--yaqeen" data-who="yaqeen" data-name="يقين" tabindex="0" role="button" aria-label="يقين — اضغطي لتتكلم"></div>
+      <div class="actor actor--robot" data-who="robot" data-name="سند" tabindex="0" role="button" aria-label="سند — اضغط ليتكلم"></div>
+      <div class="hub" aria-label="الوقت الآن">
+        <svg viewBox="0 0 260 260" aria-hidden="true"><circle class="hub__tick" cx="130" cy="130" r="128"/><circle class="hub__ring" cx="130" cy="130" r="121"/></svg>
+        <div class="hub__core"></div>
+        <div class="hub__in"><div class="hub__time" id="hub-time">--:--</div><div class="hub__day" id="hub-day"></div><div class="hub__hij" id="hub-hij"></div><div class="hub__sum" id="hub-sum">…</div></div>
+      </div>
+      <div class="actor actor--hassan" data-who="hassan" data-name="حسن" tabindex="0" role="button" aria-label="حسن — اضغط ليتكلم"></div>
+      <div class="gags" aria-hidden="true">
+        <img class="gag" data-g="gagA-1" src="assets/gags/gagA-1.webp" alt="" loading="lazy">
+        <img class="gag" data-g="gagA-2" src="assets/gags/gagA-2.webp" alt="" loading="lazy">
+        <img class="gag" data-g="gagB-1" src="assets/gags/gagB-1.webp" alt="" loading="lazy">
+        <img class="gag" data-g="gagB-2" src="assets/gags/gagB-2.webp" alt="" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <div class="shortcut" id="shortcut" data-tab="today" data-seg="today"><a class="shortcut__b" href="#/board/notes"><span>اللوحة · أوراقنا ومهامنا — افتح</span><b aria-hidden="true">←</b></a><span class="shortcut__v num">v2.0.0</span></div>
+
+  <section class="console instc" id="inst-card" data-tab="today" data-seg="today" hidden aria-label="ثبّت التطبيق">
+    <img src="assets/icons/icon-64.png" alt="" width="48" height="48"><p><b>ثبّت المقر كتطبيق على هاتفك</b><span>أسرع ومع تنبيهات</span></p>
+    <button class="btn btn--gold" data-act="install">ثبّت</button><button class="qbtn" data-act="inst-dismiss" aria-label="إخفاء">✕</button>
+  </section>
+
+
+  <nav class="kpis" id="today-stats" data-tab="today" data-seg="today" aria-label="مؤشرات">
+    <a class="kpi" href="#/work/tasks" style="--c:var(--task)"><b class="num">0</b><span>مهام الآن</span></a>
+    <a class="kpi" href="#/work/calendar" style="--c:var(--sky)"><b class="num">0</b><span>مواعيد الأسبوع</span></a>
+    <a class="kpi" href="#/clients/list" style="--c:var(--gold)"><b class="num">0</b><span>جهات في التواصل</span></a>
+    <a class="kpi" href="#/work/plans" style="--c:var(--plan)"><b class="num">0</b><span>خطط جارية</span></a>
+  </nav>
+
+  <div class="today-side" id="today-side" data-tab="today" data-seg="today">
+  <section class="console c-task" id="today-extra" data-tab="today" data-seg="today" aria-labelledby="h-mine">
+    <div class="head"><h2 class="pill" id="h-mine">مهامي اليوم</h2><div class="head__tools"><a class="btn btn--sm" href="#/work/tasks">كل المهام ←</a></div></div>
+    <div id="today-mine"><div class="skel" style="height:140px;border-radius:14px"></div></div>
+  </section>
+  <section class="console newc" id="today-new" data-tab="today" data-seg="today" hidden aria-label="الجديد منذ آخر زيارة"></section>
+
+  <section class="console c-plan" id="today-next-sec" data-tab="today" data-seg="today" aria-labelledby="h-next">
+    <div class="head"><h2 class="pill" id="h-next">القادم</h2><div class="head__tools"><a class="btn btn--sm" href="#/work/calendar">الكلندر ←</a></div></div>
+    <div id="today-next"></div>
+  </section>
+
+  <section class="console c-phase" id="today-pinned-sec" data-tab="today" data-seg="today" aria-labelledby="h-pin" hidden>
+    <div class="head"><h2 class="pill" id="h-pin">📌 على الحبل</h2><div class="head__tools"><a class="btn btn--sm" href="#/board/notes">أوراقنا ←</a></div></div>
+    <div id="today-pinned"></div>
+  </section>
+  </div>
+
+<section data-tab="today" data-seg="today" id="now" class="console c-phase" aria-labelledby="h-now">
     <div class="head"><img class="head__emb" src="assets/img/mark.svg" alt=""><h2 class="pill" id="h-now">الآن</h2><span class="head__sub">المرحلة · تركيز الأسبوع · الخطوة التالية</span></div>
     <div id="now-body"><div class="skel" style="height:220px;border-radius:14px"></div></div>
   </section>
-
-  <section id="tasks" class="console c-task" aria-labelledby="h-tasks">
-    <div class="head"><img class="head__emb" src="assets/emblems/e1.webp" alt=""><h2 class="pill" id="h-tasks">المهام والمسار</h2>
+<section data-tab="today" data-seg="log" data-wide="today@1920" id="log" class="console c-done" aria-labelledby="h-log">
+    <div class="head"><img class="head__emb" src="assets/emblems/e8.webp" alt=""><h2 class="pill" id="h-log">سجل سند والوارد</h2></div>
+    <div id="log-body"><div class="skel" style="height:300px;border-radius:14px"></div></div>
+  </section>
+<section data-tab="work" data-seg="tasks path" id="tasks" class="console c-task" aria-labelledby="h-tasks">
+    <div class="head"><img class="head__emb" src="assets/emblems/e1.webp" alt=""><h2 class="pill" id="h-tasks">المهام</h2>
       <div class="head__tools">
-        <div class="tabs" role="group" aria-label="طريقة العرض"><button data-view="board" aria-pressed="true">▦ أعمدة</button><button data-view="path" aria-pressed="false">↯ عرض المسار</button></div>
+        <div class="tabs tabs--view" role="group" aria-label="طريقة العرض"><button data-view="board" aria-pressed="true">▦ أعمدة</button><button data-view="path" aria-pressed="false">↯ عرض المسار</button></div>
         <div class="tabs" role="group" aria-label="تصفية حسب الشخص"><button data-owner="all" aria-pressed="true">الكل</button><button data-owner="hassan" aria-pressed="false">حسن</button><button data-owner="yaqeen" aria-pressed="false">يقين</button><button data-owner="sanad" aria-pressed="false">سند</button><button data-owner="none" aria-pressed="false">غير مسند</button></div>
         <button class="btn btn--sm" data-act="auto" title="يوزّع المهام غير المسندة بالتساوي">⚖ وزّع تلقائياً</button>
         <button class="btn btn--sm btn--gold" data-act="task-new" data-col="today">＋ مهمة</button>
@@ -103,60 +138,55 @@
     <div class="load" id="tasks-load" aria-label="توزيع العمل"></div>
     <div id="tasks-body"><div class="skel" style="height:420px;border-radius:14px"></div></div>
   </section>
-
-  <section id="calendar" class="console c-map" aria-labelledby="h-cal">
+<section data-tab="work" data-seg="calendar" data-wide="tasks@1440 path@1440" id="calendar" class="console c-map" aria-labelledby="h-cal">
     <div class="head"><img class="head__emb" src="assets/emblems/e2.webp" alt=""><h2 class="pill" id="h-cal">الكلندر</h2>
       <div class="head__tools"><button class="btn btn--sm" data-act="ics-all" title="تصدير لتقويم الهاتف">⤓ .ics</button><button class="btn btn--sm btn--gold" data-act="event-new">＋ موعد</button></div></div>
     <div id="cal-body"><div class="skel" style="height:320px;border-radius:14px"></div></div>
   </section>
-
-  <section id="crm" class="console" style="--c:var(--gold)" aria-labelledby="h-crm">
-    <div class="head"><img class="head__emb" src="assets/emblems/e3.webp" alt=""><h2 class="pill" id="h-crm">الجهات المحتملة</h2><span class="head__sub">أرقام وإيميلات من مصادر عامة · ماذا يناسبهم</span>
-      <div class="head__tools"><button class="btn btn--sm" data-act="req" data-req="research">🤖 ابحث عن جهات جديدة</button></div></div>
-    <div id="crm-body"><div class="skel" style="height:420px;border-radius:14px"></div></div>
-  </section>
-
-  <section id="map" class="console c-map" aria-labelledby="h-map">
-    <div class="head"><img class="head__emb" src="assets/emblems/e5.webp" alt=""><h2 class="pill" id="h-map">خريطة التوسع</h2><span class="head__sub">عُمان الآن · الخليج طموحنا</span></div>
-    <div id="map-body"><div class="skel" style="height:380px;border-radius:14px"></div></div>
-  </section>
-
-  <section id="plans" class="console c-plan" aria-labelledby="h-plans">
+<section data-tab="work" data-seg="plans" id="plans" class="console c-plan" aria-labelledby="h-plans">
     <div class="head"><img class="head__emb" src="assets/emblems/e4.webp" alt=""><h2 class="pill" id="h-plans">الخطط</h2><span class="head__sub">من لوحة الأفكار — مراحل، خطوات، جهات</span>
       <div class="head__tools"><button class="btn btn--sm btn--gold" data-act="plan-new">＋ خطة</button></div></div>
     <div id="plans-body"><div class="skel" style="height:260px;border-radius:14px"></div></div>
   </section>
-
-  <section id="gallery" class="console c-learn" aria-labelledby="h-gal">
+<section data-tab="clients" data-seg="list" id="crm" class="console" style="--c:var(--gold)" aria-labelledby="h-crm">
+    <div class="head"><img class="head__emb" src="assets/emblems/e3.webp" alt=""><h2 class="pill" id="h-crm">الجهات المحتملة</h2><span class="head__sub">أرقام وإيميلات من مصادر عامة · ماذا يناسبهم</span>
+      <div class="head__tools"><button class="btn btn--sm" data-act="req" data-req="research">🤖 ابحث عن جهات جديدة</button></div></div>
+    <div id="crm-body"><div class="skel" style="height:420px;border-radius:14px"></div></div>
+  </section>
+<section data-tab="clients" data-seg="map" data-wide="list@1024" id="map" class="console c-map" aria-labelledby="h-map">
+    <div class="head"><img class="head__emb" src="assets/emblems/e5.webp" alt=""><h2 class="pill" id="h-map">خريطة التوسع</h2><span class="head__sub">عُمان الآن · الخليج طموحنا</span></div>
+    <div id="map-body"><div class="skel" style="height:380px;border-radius:14px"></div></div>
+  </section>
+<section data-tab="clients" data-seg="gallery" id="gallery" class="console c-learn" aria-labelledby="h-gal">
     <div class="head"><img class="head__emb" src="assets/emblems/e7.webp" alt=""><h2 class="pill" id="h-gal">أمثلة مرئية للعملاء</h2><span class="head__sub">صور «تصوّر» مولّدة لما نقدر نعمله لكل جهة</span></div>
     <div id="gal-body"><div class="skel" style="height:220px;border-radius:14px"></div></div>
   </section>
-
-  <section id="portfolio" class="console" style="--c:var(--gold)" aria-labelledby="h-port">
+<section data-tab="clients" data-seg="portfolio" id="portfolio" class="console" style="--c:var(--gold)" aria-labelledby="h-port">
     <div class="head"><img class="head__emb" src="assets/emblems/e6.webp" alt=""><h2 class="pill" id="h-port">العملاء والمشاريع</h2><span class="head__sub">الحاليون · مشاريعنا · المحتملون · المستقبل</span></div>
     <div id="port-body"><div class="skel" style="height:300px;border-radius:14px"></div></div>
   </section>
-
-  <section id="board" class="console c-phase" aria-labelledby="h-board">
-    <div class="head"><img class="head__emb" src="assets/emblems/e7.webp" alt=""><h2 class="pill" id="h-board">آخر لوحة أفكار</h2><span class="head__sub">يحدّثها سند عند «راجع اللوحة»</span></div>
+<section data-tab="board" data-seg="ideas" data-wide="notes@1440" id="board" class="console c-phase" aria-labelledby="h-board">
+    <div class="head"><img class="head__emb" src="assets/emblems/e7.webp" alt=""><h2 class="pill" id="h-board">لوحة الأفكار</h2><span class="head__sub">يحدّثها سند عند «راجع اللوحة»</span></div>
     <div id="board-body"><div class="skel" style="height:420px;border-radius:14px"></div></div>
   </section>
 
-  <section id="log" class="console c-done" aria-labelledby="h-log">
-    <div class="head"><img class="head__emb" src="assets/emblems/e8.webp" alt=""><h2 class="pill" id="h-log">سجل سند والوارد</h2></div>
-    <div id="log-body"><div class="skel" style="height:300px;border-radius:14px"></div></div>
+  <section id="notes" class="console c-phase" data-tab="board" data-seg="notes" aria-labelledby="h-notes">
+    <div class="head"><h2 class="pill" id="h-notes">أوراقنا</h2><span class="head__sub">نوتات الفريق · علّقوا، ثبّتوا، حوّلوها مهام</span></div>
+    <div id="notes-body"></div>
+  </section>
+
+  <section id="settings" class="settings" data-tab="settings" data-seg="all" aria-labelledby="h-set">
+    <h1 class="viewh" id="h-set">الإعدادات</h1>
+    <div id="settings-body"></div>
   </section>
 </main>
 
-<footer class="foot">بناه <b>سند</b> 🤖 لمختبر الزوايا · <b>الزوايا الذهبية</b> — يتحدّث من لوحة الأفكار ومنكم مباشرة</footer>
+<footer class="foot" data-tab="settings" data-seg="all">بناه <b>سند</b> 🤖 لمختبر الزوايا · <b>الزوايا الذهبية</b> — <span class="num">v2.0.0</span></footer>
 
-<nav class="tabbar" aria-label="تنقل سريع">
-  <a href="#now"><img src="assets/img/mark.svg" alt="">الآن</a>
-  <a href="#tasks"><img src="assets/emblems/e1.webp" alt="">المهام</a>
-  <a href="#calendar"><img src="assets/emblems/e2.webp" alt="">الكلندر</a>
-  <a href="#crm"><img src="assets/emblems/e3.webp" alt="">الجهات</a>
-  <a href="#plans"><img src="assets/emblems/e4.webp" alt="">الخطط</a>
-</nav>
+<div class="fab" id="fab">
+  <div class="fab__dial" id="fab-dial" hidden></div>
+  <button class="fab__b" id="fab-b" aria-label="إضافة" aria-expanded="false"><svg class="ico"><use href="#i-plus"/></svg></button>
+</div>
 
 <canvas id="burst-fx" aria-hidden="true"></canvas>
 <div class="scrim" id="scrim"></div>
