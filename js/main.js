@@ -31,12 +31,13 @@ async function boot() {
   if (S.key && location.hash) history.replaceState(null, '', location.pathname + location.search); // keep the key out of the address bar & history
   if (!S.key) return showGate();
   const cached = loadCache();
-  if (cached) {renderEverything(); hideLoading(); intro(); runPendingGo();}
+  if (cached) {try {renderEverything(); hideLoading(); intro(); runPendingGo();} catch (e) {console.error('cached render', e);}}
   setStatus('saving');
   try {
     await loadAll();
     setStatus('live');
-    renderEverything(); hideLoading(); intro(); runPendingGo();
+    try {renderEverything(); intro(); runPendingGo();} catch (e) {console.error('render', e);}
+    hideLoading();
     if (pending()) flush();
   } catch (e) {
     if (e.status === 403 || e.status === 404) {LS('zhq.k', ''); localStorage.removeItem('zhq.cache'); S.key = null; return showGate('الرابط غير صالح أو انتهت صلاحيته — اطلب الرابط الجديد من سند');}

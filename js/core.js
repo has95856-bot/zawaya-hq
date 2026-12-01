@@ -179,6 +179,24 @@ async function req(method, url, body, tries = 3) {
   throw last;
 }
 
+// A Firestore write to a dotted index path (e.g. plans.X.phases.0.steps.1.text) turns an array into a
+// map keyed "0","1"… — the page then crashes on `for…of`. Turn such maps back into arrays inside items.
+const isIdxMap = v => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length && Object.keys(v).every(k => /^\d+$/.test(k));
+function unIdx(v) {
+  if (Array.isArray(v)) return v.map(unIdx);
+  if (!v || typeof v !== 'object') return v;
+  if (isIdxMap(v)) return Object.keys(v).sort((a, b) => a - b).map(k => unIdx(v[k]));
+  for (const k of Object.keys(v)) v[k] = unIdx(v[k]);
+  return v;
+}
+export function fixShape(st) {
+  for (const k of ['tasks', 'plans', 'entities', 'events', 'images', 'clients', 'projects', 'inbox', 'notes']) {
+    const col = st[k]; if (!col || typeof col !== 'object') continue;
+    for (const id of Object.keys(col)) if (col[id] && typeof col[id] === 'object') for (const f of Object.keys(col[id])) col[id][f] = unIdx(col[id][f]);
+  }
+  return st;
+}
+
 export async function loadAll() {
   const doc = await req('GET', docUrl());
   if (!doc) throw Object.assign(new Error('missing'), {status: 404});
@@ -186,12 +204,13 @@ export async function loadAll() {
   for (const [k, v] of Object.entries(doc.fields || {})) st[k] = fromV(v);
   for (const k of ['tasks', 'plans', 'entities', 'events', 'images', 'clients', 'projects', 'inbox', 'log', 'notes']) st[k] = st[k] || {};
   st.meta = st.meta || {};
+  fixShape(st);
   S.state = st; S.rev = st.meta.rev || 0; S.lastSync = Date.now();
   try {localStorage.setItem('zhq.cache', JSON.stringify(st));} catch {}
   return st;
 }
 export function loadCache() {
-  try {const c = JSON.parse(localStorage.getItem('zhq.cache') || 'null'); if (c && c.meta) {c.notes = c.notes || {}; S.state = c; S.rev = c.meta.rev || 0; return c;}} catch {}
+  try {const c = JSON.parse(localStorage.getItem('zhq.cache') || 'null'); if (c && c.meta) {c.notes = c.notes || {}; fixShape(c); S.state = c; S.rev = c.meta.rev || 0; return c;}} catch {}
   return null;
 }
 export async function peekRev() {

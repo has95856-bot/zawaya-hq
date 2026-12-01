@@ -522,5 +522,8 @@ export function renderLog() {
 }
 
 export function renderAll() {
-  renderNow(); renderTasks(); renderCalendar(); renderCRM(); renderPlans(); renderMap(); renderGallery(); renderPortfolio(); renderBoard(); renderLog();
+  // one broken section must never keep the whole page on the loading screen
+  for (const f of [renderNow, renderTasks, renderCalendar, renderCRM, renderPlans, renderMap, renderGallery, renderPortfolio, renderBoard, renderLog]) {
+    try {f();} catch (e) {console.error(f.name, e);}
+  }
 }

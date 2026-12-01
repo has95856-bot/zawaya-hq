@@ -1,9 +1,10 @@
 // Public Firebase web config (security lives in Firestore rules + the private board link).
 export const FIRE={projectId:"zawaya-hq-ga",apiKey:"AIzaSyAHh_JTSHidrujN627wJoRvmMBp26s0aXw"};
 
-export const VERSION = '2.1.1';
+export const VERSION = '2.1.2';
 // «عن المقر» — last changes (newest first)
 export const CHANGELOG = [
+  'v2.1.2 — إصلاح تعليق الصفحة على شاشة التحميل، والمقر صار يصلّح البيانات المعطوبة تلقائياً',
   'v2.1.1 — صور الشخصيات بحواف نظيفة بدون الإطار الأبيض',
   'صور بروفايل جديدة مخصصة (الوجه والكتفين) بدل القص من الصورة الكاملة',
   'أيقونات الأقسام صارت نظيفة في الوضع النهاري + أيقونة خاصة لـ«أوراقنا»',
